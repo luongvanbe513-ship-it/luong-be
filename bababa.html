@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vishop.vn - Quản Lý Cửa Hàng Tạp Hóa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #e9ecef;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      background-color: #f4f6f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 20px rgba(0,0,0,0.12);
+      padding-bottom: 75px;
+    }
+
+    /* Phần đầu màu xanh lá giống ảnh */
+    .header {
+      background: linear-gradient(180deg, #008a3e 0%, #00a84b 100%);
+      color: white;
+      padding: 18px 18px 55px 18px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .shop-greeting {
+      font-size: 16px;
+      opacity: 0.95;
+    }
+
+    /* Thẻ Doanh thu nổi lên */
+    .summary-card {
+      background: white;
+      margin: -42px 16px 16px 16px;
+      padding: 18px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .summary-title {
+      font-size: 14px;
+      color: #555;
+      font-weight: 600;
+    }
+
+    .revenue-amount {
+      font-size: 28px;
+      font-weight: 800;
+      color: #111;
+      margin: 6px 0 14px 0;
+    }
+
+    .summary-grid {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #f0f0f0;
+      padding-top: 12px;
+    }
+
+    .summary-item label {
+      font-size: 13px;
+      color: #666;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .summary-item .val-orders {
+      font-size: 22px;
+      font-weight: 700;
+      color: #008a3e;
+    }
+
+    .summary-item .val-profit {
+      font-size: 22px;
+      font-weight: 700;
+      color: #009e47;
+    }
+
+    /* Lưới 6 chức năng chính */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px 10px;
+      padding: 10px 16px 20px 16px;
+      background: white;
+      margin: 0 16px 18px 16px;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .menu-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding: 8px 4px;
+      border-radius: 12px;
+      transition: background 0.2s;
+    }
+
+    .menu-item:active {
+      background-color: #f0f0f0;
+    }
+
+    .icon-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .bg-green { background-color: #e6f7ed; color: #009e47; }
+    .bg-orange { background-color: #fff0e6; color: #ff6b00; }
+    .bg-yellow { background-color: #fff8e1; color: #f59e0b; }
+    .bg-blue { background-color: #e6f2ff; color: #007bff; }
+    .bg-red { background-color: #ffe6e6; color: #e53935; }
+    .bg-gray { background-color: #f1f3f5; color: #495057; }
+
+    .menu-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #333;
+      text-align: center;
+    }
+
+    /* Nút Tạo đơn hàng lớn */
+    .btn-create-order {
+      background-color: #009640;
+      color: white;
+      border: none;
+      margin: 0 16px 16px 16px;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(0, 150, 64, 0.3);
+    }
+
+    .btn-create-order:hover {
+      background-color: #007d35;
+    }
+
+    /* Các màn hình con */
+    .screen {
+      display: none;
+      padding: 16px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      background: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .screen-header h2 {
+      font-size: 18px;
+      color: #008a3e;
+    }
+
+    .btn-back {
+      background: #e9ecef;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Form và Danh sách */
+    .card-box {
+      background: white;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #444;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .btn-primary {
+      background: #009640;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-info h4 {
+      font-size: 15px;
+      color: #222;
+      margin-bottom: 3px;
+    }
+
+    .item-info p {
+      font-size: 13px;
+      color: #666;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: #f8f9fa;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Thanh điều hướng dưới cùng */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 460px;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      border-top: 1px solid #ddd;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 12px;
+      color: #666;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-item.active {
+      color: #009640;
+      font-weight: 700;
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+
+    .badge {
+      position: absolute;
+      top: -2px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      background: red;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- MÀN HÌNH 1: TRANG CHỦ -->
+  <div id="screen-home" class="screen active" style="padding: 0;">
+    <div class="header">
+      <div class="logo-row">
+        <span>🛒</span>
+        <span>Vishop.vn</span>
+      </div>
+      <div class="shop-greeting" id="display-shop-name">Xin chào, Cửa hàng tạp hóa</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-title">Doanh thu hôm nay</div>
+      <div class="revenue-amount" id="home-revenue">0 đ</div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <label>Đơn hàng</label>
+          <div class="val-orders" id="home-orders">0</div>
+        </div>
+        <div class="summary-item">
+          <label>Lợi nhuận</label>
+          <div class="val-profit" id="home-profit">0 đ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-item" onclick="switchScreen('screen-sell')">
+        <div class="icon-box bg-green">🛒</div>
+        <div class="menu-label">Bán hàng</div>
+      </div>
+      <div class="menu-item" onclick="switchScreen('screen-products')">
+        <div class="icon-box bg-orange">📦</div>
+        <div class="menu-label">Sản phẩm</div>
+      </div>
+      <div class="menu-item" onclick="switchScreen('screen-inventory')">
+        <div class="icon-box bg-yellow">🏠</div>
+        <div class="menu-label">Kho hàng</div>
+      </div>
+      <div class="menu-item" onclick="switchScreen('screen-customers')">
+        <div class="icon-box bg-blue">👥</div>
+        <div class="menu-label">Khách hàng</div>
+      </div>
+      <div class="menu-item" onclick="switchScreen('screen-reports')">
+        <div class="icon-box bg-red">📊</div>
+        <div class="menu-label">Báo cáo</div>
+      </div>
+      <div class="menu-item" onclick="switchScreen('screen-tools')">
+        <div class="icon-box bg-gray">⚙️</div>
+        <div class="menu-label">Công cụ</div>
+      </div>
+    </div>
+
+    <button class="btn-create-order" onclick="switchScreen('screen-sell')">
+      <span>+</span> TẠO ĐƠN HÀNG
+    </button>
+  </div>
+
+  <!-- MÀN HÌNH 2: BÁN HÀNG / TẠO ĐƠN HÀNG -->
+  <div id="screen-sell" class="screen">
+    <div class="screen-header">
+      <h2>🛒 Tạo đơn hàng mới</h2>
+      <button class="btn-back" onclick="switchScreen('screen-home')">Quay lại</button>
+    </div>
+
+    <div class="card-box">
+      <div class="form-group">
+        <label>Chọn khách hàng (Không bắt buộc)</label>
+        <select id="sell-customer">
+          <option value="Khách lẻ">Khách lẻ</option>
+        </select>
+      </div>
+      <h4 style="margin: 10px 0; font-size: 14px; color: #333;">Chọn sản phẩm vào giỏ:</h4>
+      <div id="sell-product-list"></div>
+    </div>
+
+    <div class="card-box" style="background: #e6f7ed; border: 1px solid #009640;">
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <span>Tổng tiền khách trả:</span>
+        <strong style="font-size:18px; color:#008a3e;" id="cart-total">0 đ</strong>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:13px; color:#555;">
+        <span>Lợi nhuận ước tính:</span>
+        <strong id="cart-profit">0 đ</strong>
+      </div>
+      <button class="btn-primary" onclick="completeOrder()">XÁC NHẬN THANH TOÁN</button>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH 3: SẢN PHẨM -->
+  <div id="screen-products" class="screen">
+    <div class="screen-header">
+      <h2>📦 Quản lý sản phẩm</h2>
+      <button class="btn-back" onclick="switchScreen('screen-home')">Quay lại</button>
+    </div>
+
+    <div class="card-box">
+      <h4 style="margin-bottom:10px;">Thêm sản phẩm mới</h4>
+      <div class="form-group">
+        <label>Tên sản phẩm</label>
+        <input type="text" id="prod-name" placeholder="Ví dụ: Mì Hảo Hảo thùng">
+      </div>
+      <div class="form-group">
+        <label>Giá vốn nhập vào (đ)</label>
+        <input type="number" id="prod-cost" placeholder="Ví dụ: 100000">
+      </div>
+      <div class="form-group">
+        <label>Giá bán ra (đ)</label>
+        <input type="number" id="prod-price" placeholder="Ví dụ: 120000">
+      </div>
+      <div class="form-group">
+        <label>Số lượng nhập kho ban đầu</label>
+        <input type="number" id="prod-stock" placeholder="Ví dụ: 20">
+      </div>
+      <button class="btn-primary" onclick="addProduct()">+ Lưu sản phẩm</button>
+    </div>
+
+    <div class="card-box">
+      <h4 style="margin-bottom:8px;">Danh sách sản phẩm</h4>
+      <div id="product-list"></div>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH 4: KHO HÀNG -->
+  <div id="screen-inventory" class="screen">
+    <div class="screen-header">
+      <h2>🏠 Kiểm tra kho hàng</h2>
+      <button class="btn-back" onclick="switchScreen('screen-home')">Quay lại</button>
+    </div>
+    <div class="card-box">
+      <p style="font-size:13px; color:#666; margin-bottom:10px;">Bấm + hoặc - để điều chỉnh nhanh số lượng tồn kho.</p>
+      <div id="inventory-list"></div>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH 5: KHÁCH HÀNG -->
+  <div id="screen-customers" class="screen">
+    <div class="screen-header">
+      <h2>👥 Danh sách khách hàng</h2>
+      <button class="btn-back" onclick="switchScreen('screen-home')">Quay lại</button>
+    </div>
+
+    <div class="card-box">
+      <div class="form-group">
+        <label>Tên khách hàng</label>
+        <input type="text" id="cust-name" placeholder="Nhập tên khách">
+      </div>
+      <div class="form-group">
+        <label>Số điện thoại</label>
+        <input type="text" id="cust-phone" placeholder="Nhập số điện thoại">
+      </div>
+      <button class="btn-primary" onclick="addCustomer()">+ Thêm khách hàng</button>
+    </div>
+
+    <div class="card-box">
+      <div id="customer-list"></div>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH 6: BÁO CÁO & ĐƠN HÀNG -->
+  <div id="screen-reports" class="screen">
+    <div class="screen-header">
+      <h2>📊 Báo cáo & Lịch sử đơn</h2>
+      <button class="btn-back" onclick="switchScreen('screen-home')">Quay lại</button>
+    </div>
+    <div class="card-box">
+      <div id="order-history-list"></div>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH 7: CÔNG CỤ -->
+  <div id="screen-tools" class="screen">
+    <div class="screen-header">
+      <h2>⚙️ Công cụ cửa hàng</h2>
+      <button class="btn-back" onclick="switchScreen('screen-home')">Quay lại</button>
+    </div>
+    <div class="card-box">
+      <div class="form-group">
+        <label>Đổi tên hiển thị cửa hàng</label>
+        <input type="text" id="input-shop-name" value="Cửa hàng tạp hóa">
+      </div>
+      <button class="btn-primary" onclick="saveShopName()" style="margin-bottom:15px;">Lưu tên cửa hàng</button>
+      <hr style="margin:15px 0; border:0; border-top:1px solid #eee;">
+      <button class="btn-danger" style="width:100%; padding:10px;" onclick="resetSampleData()">Khôi phục dữ liệu mẫu như ảnh</button>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH 8: THÔNG BÁO -->
+  <div id="screen-notifications" class="screen">
+    <div class="screen-header">
+      <h2>🔔 Thông báo hệ thống</h2>
+      <button class="btn-back" onclick="switchScreen('screen-home')">Quay lại</button>
+    </div>
+    <div class="card-box">
+      <div class="list-item">
+        <div class="item-info">
+          <h4>Hệ thống lưu trữ an toàn</h4>
+          <p>Dữ liệu đơn hàng và kho hàng của anh được tự động lưu trực tiếp trên máy.</p>
+        </div>
+      </div>
+      <div id="low-stock-alerts"></div>
+    </div>
+  </div>
+
+  <!-- THANH ĐIỀU HƯỚNG DƯỚI CÙNG -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchScreen('screen-home')">
+      <span class="nav-icon">🏠</span>
+      <span>Trang chủ</span>
+    </div>
+    <div class="nav-item" id="nav-orders" onclick="switchScreen('screen-reports')">
+      <span class="nav-icon">🧾</span>
+      <span class="badge"></span>
+      <span>Đơn hàng</span>
+    </div>
+    <div class="nav-item" id="nav-notif" onclick="switchScreen('screen-notifications')">
+      <span class="nav-icon">🔔</span>
+      <span>Thông báo</span>
+    </div>
+    <div class="nav-item" id="nav-more" onclick="switchScreen('screen-tools')">
+      <span class="nav-icon">•••</span>
+      <span>Thêm</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Dữ liệu mặc định ban đầu khớp với con số trên ảnh (Doanh thu 1,350,000đ, 23 đơn, Lợi nhuận 450,000đ)
+  const defaultData = {
+    shopName: "Cửa hàng tạp hóa",
+    products: [
+      { id: 1, name: "Nước ngọt Coca Cola (Lốc 6)", cost: 40000, price: 50000, stock: 30 },
+      { id: 2, name: "Mì gói Hảo Hảo (Thùng)", cost: 95000, price: 115000, stock: 15 },
+      { id: 3, name: "Dầu ăn Tường An 1L", cost: 45000, price: 55000, stock: 22 },
+      { id: 4, name: "Gạo ST25 túi 5kg", cost: 130000, price: 160000, stock: 12 },
+      { id: 5, name: "Sữa tươi Vinamilk (Lốc 4)", cost: 25000, price: 32000, stock: 40 }
+    ],
+    customers: [
+      { id: 1, name: "Chị Lan (Xóm trên)", phone: "0905123456" },
+      { id: 2, name: "Anh Hùng", phone: "0914987654" }
+    ],
+    orders: [
+      // Tạo sẵn tổng hợp 23 đơn mẫu để hiển thị đúng 1,350,000 đ và lợi nhuận 450,000 đ như ảnh
+      { id: 101, customer: "Khách lẻ (Tổng hợp 23 đơn)", total: 1350000, profit: 450000, count: 23, time: "Hôm nay" }
+    ]
+  };
+
+  let appData = JSON.parse(localStorage.getItem('vishop_data_v1')) || defaultData;
+  let cart = {}; // Lưu giỏ hàng tạm thời: { productId: quantity }
+
+  function saveData() {
+    localStorage.setItem('vishop_data_v1', JSON.stringify(appData));
+    updateHomeSummary();
+  }
+
+  function formatMoney(num) {
+    return Number(num).toLocaleString('vi-VN') + ' đ';
+  }
+
+  function switchScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (screenId === 'screen-home') document.getElementById('nav-home').classList.add('active');
+    if (screenId === 'screen-reports') document.getElementById('nav-orders').classList.add('active');
+    if (screenId === 'screen-notifications') document.getElementById('nav-notif').classList.add('active');
+    if (screenId === 'screen-tools') document.getElementById('nav-more').classList.add('active');
+
+    if (screenId === 'screen-sell') renderSellScreen();
+    if (screenId === 'screen-products') renderProductsScreen();
+    if (screenId === 'screen-inventory') renderInventoryScreen();
+    if (screenId === 'screen-customers') renderCustomersScreen();
+    if (screenId === 'screen-reports') renderReportsScreen();
+    if (screenId === 'screen-notifications') renderNotifications();
+  }
+
+  function updateHomeSummary() {
+    document.getElementById('display-shop-name').innerText = "Xin chào, " + appData.shopName;
+    document.getElementById('input-shop-name').value = appData.shopName;
+
+    let totalRev = 0;
+    let totalOrd = 0;
+    let totalProf = 0;
+
+    appData.orders.forEach(o => {
+      totalRev += o.total;
+      totalProf += o.profit;
+      totalOrd += (o.count || 1);
+    });
+
+    document.getElementById('home-revenue').innerText = formatMoney(totalRev);
+    document.getElementById('home-orders').innerText = totalOrd;
+    document.getElementById('home-profit').innerText = formatMoney(totalProf);
+  }
+
+  // --- CHỨC NĂNG BÁN HÀNG ---
+  function renderSellScreen() {
+    cart = {};
+    const custSelect = document.getElementById('sell-customer');
+    custSelect.innerHTML = '<option value="Khách lẻ">Khách lẻ</option>';
+    appData.customers.forEach(c => {
+      custSelect.innerHTML += `<option value="${c.name}">${c.name} - ${c.phone}</option>`;
+    });
+
+    const list = document.getElementById('sell-product-list');
+    list.innerHTML = '';
+    appData.products.forEach(p => {
+      list.innerHTML += `
+        <div class="list-item">
+          <div class="item-info">
+            <h4>${p.name}</h4>
+            <p>Giá: <strong>${formatMoney(p.price)}</strong> | Kho: ${p.stock}</p>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeCart(${p.id}, -1)">-</button>
+            <span id="cart-qty-${p.id}" style="min-width:20px; text-align:center; font-weight:bold;">0</span>
+            <button class="qty-btn" onclick="changeCart(${p.id}, 1)">+</button>
+          </div>
+        </div>
+      `;
+    });
+    updateCartSummary();
+  }
+
+  function changeCart(prodId, delta) {
+    const prod = appData.products.find(p => p.id === prodId);
+    if (!prod) return;
+    const current = cart[prodId] || 0;
+    const next = current + delta;
+
+    if (next < 0) return;
+    if (next > prod.stock) {
+      alert("Trong kho không đủ hàng!");
+      return;
+    }
+    cart[prodId] = next;
+    document.getElementById(`cart-qty-${prodId}`).innerText = next;
+    updateCartSummary();
+  }
+
+  function updateCartSummary() {
+    let total = 0;
+    let profit = 0;
+    for (let id in cart) {
+      const qty = cart[id];
+      if (qty > 0) {
+        const prod = appData.products.find(p => p.id == id);
+        total += prod.price * qty;
+        profit += (prod.price - prod.cost) * qty;
+      }
+    }
+    document.getElementById('cart-total').innerText = formatMoney(total);
+    document.getElementById('cart-profit').innerText = formatMoney(profit);
+  }
+
+  function completeOrder() {
+    let total = 0;
+    let profit = 0;
+    let hasItem = false;
+
+    for (let id in cart) {
+      const qty = cart[id];
+      if (qty > 0) {
+        hasItem = true;
+        const prod = appData.products.find(p => p.id == id);
+        total += prod.price * qty;
+        profit += (prod.price - prod.cost) * qty;
+        prod.stock -= qty; // Trừ kho
+      }
+    }
+
+    if (!hasItem) {
+      alert("Vui lòng chọn ít nhất 1 sản phẩm để tạo đơn!");
+      return;
+    }
+
+    const customer = document.getElementById('sell-customer').value;
+    const now = new Date();
+    const timeStr = now.getHours() + ":" + String(now.getMinutes()).padStart(2, '0') + " - Hôm nay";
+
+    appData.orders.unshift({
+      id: Date.now(),
+      customer: customer,
+      total: total,
+      profit: profit,
+      count: 1,
+      time: timeStr
+    });
+
+    saveData();
+    alert("Đã tạo đơn hàng thành công!");
+    switchScreen('screen-home');
+  }
+
+  // --- CHỨC NĂNG SẢN PHẨM ---
+  function renderProductsScreen() {
+    const list = document.getElementById('product-list');
+    list.innerHTML = '';
+    appData.products.forEach(p => {
+      list.innerHTML += `
+        <div class="list-item">
+          <div class="item-info">
+            <h4>${p.name}</h4>
+            <p>Vốn: ${formatMoney(p.cost)} | Bán: <strong>${formatMoney(p.price)}</strong></p>
+          </div>
+          <button class="btn-danger" onclick="deleteProduct(${p.id})">Xóa</button>
+        </div>
+      `;
+    });
+  }
+
+  function addProduct() {
+    const name = document.getElementById('prod-name').value.trim();
+    const cost = Number(document.getElementById('prod-cost').value);
+    const price = Number(document.getElementById('prod-price').value);
+    const stock = Number(document.getElementById('prod-stock').value);
+
+    if (!name || price <= 0) {
+      alert("Vui lòng nhập tên và giá bán hợp lệ!");
+      return;
+    }
+
+    appData.products.unshift({
+      id: Date.now(),
+      name,
+      cost: cost || 0,
+      price,
+      stock: stock || 0
+    });
+
+    document.getElementById('prod-name').value = '';
+    document.getElementById('prod-cost').value = '';
+    document.getElementById('prod-price').value = '';
+    document.getElementById('prod-stock').value = '';
+
+    saveData();
+    renderProductsScreen();
+  }
+
+  function deleteProduct(id) {
+    if (confirm("Anh có chắc muốn xóa sản phẩm này?")) {
+      appData.products = appData.products.filter(p => p.id !== id);
+      saveData();
+      renderProductsScreen();
+    }
+  }
+
+  // --- CHỨC NĂNG KHO HÀNG ---
+  function renderInventoryScreen() {
+    const list = document.getElementById('inventory-list');
+    list.innerHTML = '';
+    appData.products.forEach(p => {
+      list.innerHTML += `
+        <div class="list-item">
+          <div class="item-info">
+            <h4>${p.name}</h4>
+            <p>Tồn kho hiện tại: <strong style="color:${p.stock <= 5 ? 'red' : '#008a3e'}">${p.stock}</strong></p>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="adjustStock(${p.id}, -1)">-</button>
+            <button class="qty-btn" onclick="adjustStock(${p.id}, 1)">+</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function adjustStock(id, delta) {
+    const prod = appData.products.find(p => p.id === id);
+    if (prod && prod.stock + delta >= 0) {
+      prod.stock += delta;
+      saveData();
+      renderInventoryScreen();
+    }
+  }
+
+  // --- CHỨC NĂNG KHÁCH HÀNG ---
+  function renderCustomersScreen() {
+    const list = document.getElementById('customer-list');
+    list.innerHTML = '';
+    appData.customers.forEach(c => {
+      list.innerHTML += `
+        <div class="list-item">
+          <div class="item-info">
+            <h4>${c.name}</h4>
+            <p>SĐT: ${c.phone || 'Chưa có'}</p>
+          </div>
+          <button class="btn-danger" onclick="deleteCustomer(${c.id})">Xóa</button>
+        </div>
+      `;
+    });
+  }
+
+  function addCustomer() {
+    const name = document.getElementById('cust-name').value.trim();
+    const phone = document.getElementById('cust-phone').value.trim();
+    if (!name) {
+      alert("Vui lòng nhập tên khách hàng!");
+      return;
+    }
+    appData.customers.unshift({ id: Date.now(), name, phone });
+    document.getElementById('cust-name').value = '';
+    document.getElementById('cust-phone').value = '';
+    saveData();
+    renderCustomersScreen();
+  }
+
+  function deleteCustomer(id) {
+    appData.customers = appData.customers.filter(c => c.id !== id);
+    saveData();
+    renderCustomersScreen();
+  }
+
+  // --- CHỨC NĂNG BÁO CÁO ---
+  function renderReportsScreen() {
+    const list = document.getElementById('order-history-list');
+    list.innerHTML = '';
+    appData.orders.forEach(o => {
+      list.innerHTML += `
+        <div class="list-item">
+          <div class="item-info">
+            <h4>${o.customer}</h4>
+            <p>${o.time} | Lời: <span style="color:#008a3e; font-weight:bold;">+${formatMoney(o.profit)}</span></p>
+          </div>
+          <div style="font-weight:bold; font-size:15px;">${formatMoney(o.total)}</div>
+        </div>
+      `;
+    });
+  }
+
+  // --- THÔNG BÁO ---
+  function renderNotifications() {
+    const alertBox = document.getElementById('low-stock-alerts');
+    alertBox.innerHTML = '';
+    appData.products.forEach(p => {
+      if (p.stock <= 5) {
+        alertBox.innerHTML += `
+          <div class="list-item">
+            <div class="item-info">
+              <h4 style="color:#d9534f;">⚠️ Sắp hết hàng: ${p.name}</h4>
+              <p>Số lượng trong kho chỉ còn ${p.stock}.</p>
+            </div>
+          </div>
+        `;
+      }
+    });
+  }
+
+  // --- CÔNG CỤ ---
+  function saveShopName() {
+    const newName = document.getElementById('input-shop-name').value.trim();
+    if (newName) {
+      appData.shopName = newName;
+      saveData();
+      alert("Đã cập nhật tên cửa hàng!");
+    }
+  }
+
+  function resetSampleData() {
+    if (confirm("Dữ liệu hiện tại sẽ trở về số liệu mẫu ban đầu (1,350,000 đ). Anh đồng ý chứ?")) {
+      localStorage.removeItem('vishop_data_v1');
+      appData = JSON.parse(JSON.stringify(defaultData));
+      saveData();
+      switchScreen('screen-home');
+    }
+  }
+
+  // Khởi chạy ban đầu
+  updateHomeSummary();
+</script>
+
+</body>
+</html>
