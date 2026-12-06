@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tờ Lịch Ngày Âm Dương Chuẩn</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #e5e7eb;
+      color: #1f2937;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .nav-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .nav-bar button {
+      flex: 1;
+      padding: 11px 8px;
+      border: none;
+      border-radius: 10px;
+      background: #1f2937;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .nav-bar button:active {
+      background: #b91c1c;
+    }
+
+    .nav-bar button.today-btn {
+      background: #b91c1c;
+    }
+
+    .paper-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: #fffdf7;
+      border: 2px solid #d6cbb7;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    .top-strip {
+      background: #c81e1e;
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      border-bottom: 3px dashed #fecaca;
+    }
+
+    /* Hàng thứ hai: 07/12/2026 bên trái | Lương Văn Bé ở giữa | Năm Bính Ngọ bên phải */
+    .sub-header {
+      background: #fef3c7;
+      color: #78350f;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      border-bottom: 1px solid #e5d5b5;
+    }
+
+    #solarFullText {
+      justify-self: start;
+    }
+
+    .brand-inline-logo {
+      justify-self: center;
+      background: #b91c1c;
+      color: #fde68a;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      transform: translateX(0px); /* Chỉnh thủ công: số âm sang trái, số dương sang phải */
+    }
+
+    #yearCanChi {
+      justify-self: end;
+      text-align: right;
+    }
+
+    .weekday-banner {
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: #b91c1c;
+      padding-top: 14px;
+    }
+
+    .weekday-banner.sunday {
+      color: #dc2626;
+    }
+
+    /* Đồng hồ thời gian thực nằm gọn trong khoảng trống trên tờ lịch */
+    .live-clock-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 8px;
+      margin-bottom: 2px;
+    }
+
+    .live-clock-box {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .big-solar-day {
+      text-align: center;
+      font-size: 112px;
+      line-height: 1.05;
+      font-weight: 900;
+      color: #b91c1c;
+      padding: 4px 12px 12px 12px;
+      text-shadow: 2px 2px 0 #fde68a;
+    }
+
+    .divider {
+      height: 2px;
+      background: repeating-linear-gradient(
+        to right,
+        #d6cbb7 0,
+        #d6cbb7 8px,
+        transparent 8px,
+        transparent 14px
+      );
+      margin: 0 18px;
+    }
+
+    .lunar-section {
+      padding: 16px 18px;
+      text-align: center;
+      background: #fffbeb;
+    }
+
+    .lunar-label {
+      font-size: 14px;
+      color: #92400e;
+      text-transform: uppercase;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .lunar-date-big {
+      font-size: 28px;
+      font-weight: bold;
+      color: #7c2d12;
+      margin-bottom: 8px;
+    }
+
+    .canchi-info {
+      font-size: 16px;
+      color: #374151;
+      font-weight: bold;
+      line-height: 1.5;
+    }
+
+    .note-section {
+      padding: 14px 18px 18px 18px;
+      border-top: 1px solid #eadec6;
+      background: #fffdf7;
+    }
+
+    .note-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      border: 1px solid #d1c4a8;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+      background: #ffffff;
+      color: #1f2937;
+      resize: vertical;
+    }
+
+    .footer-tip {
+      margin-top: 12px;
+      max-width: 440px;
+      font-size: 13px;
+      color: #4b5563;
+      text-align: center;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-bar">
+    <button onclick="shiftDay(-1)">◀ Hôm qua</button>
+    <button class="today-btn" onclick="goToday()">Hôm nay</button>
+    <button onclick="shiftDay(1)">Ngày mai ▶</button>
+  </div>
+
+  <div class="paper-sheet">
+    <div class="top-strip">
+      <span id="topYear">NĂM 2026</span>
+      <span id="topMonth">THÁNG 12</span>
+    </div>
+
+    <div class="sub-header">
+      <span id="solarFullText">07/12/2026</span>
+      <span class="brand-inline-logo">Lương Văn Bé</span>
+      <span id="yearCanChi">Năm ...</span>
+    </div>
+
+    <div class="weekday-banner" id="weekdayText">THỨ HAI</div>
+
+    <div class="live-clock-wrap">
+      <div class="live-clock-box" id="liveClock">00:00:00</div>
+    </div>
+
+    <div class="big-solar-day" id="bigDay">7</div>
+
+    <div class="divider"></div>
+
+    <div class="lunar-section">
+      <div class="lunar-label">Âm lịch</div>
+      <div class="lunar-date-big" id="lunarText">Ngày ... Tháng ...</div>
+      <div class="canchi-info" id="dayCanChiText">Ngày ...</div>
+    </div>
+
+    <div class="note-section">
+      <div class="note-title">Ghi chú của tờ lịch này:</div>
+      <textarea id="dayNote" placeholder="Nhập việc cần nhớ trong ngày..."></textarea>
+    </div>
+  </div>
+
+  <div class="footer-tip">
+    Đồng hồ chạy thời gian thực theo thiết bị. Âm lịch tính theo múi giờ Việt Nam (+7).
+  </div>
+
+  <script>
+    const WEEKDAYS = [
+      "CHỦ NHẬT",
+      "THỨ HAI",
+      "THỨ BA",
+      "THỨ TƯ",
+      "THỨ NĂM",
+      "THỨ SÁU",
+      "THỨ BẢY"
+    ];
+
+    const CAN = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+    const CHI = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+
+    // --- THUẬT TOÁN ÂM LỊCH VIỆT NAM (MÚI GIỜ +7) ---
+    function jdFromDate(dd, mm, yy) {
+      let a = Math.floor((14 - mm) / 12);
+      let y = yy + 4800 - a;
+      let m = mm + 12 * a - 3;
+      let jd =
+        dd +
+        Math.floor((153 * m + 2) / 5) +
+        365 * y +
+        Math.floor(y / 4) -
+        Math.floor(y / 100) +
+        Math.floor(y / 400) -
+        32045;
+      if (jd < 2299161) {
+        jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
+      }
+      return jd;
+    }
+
+    function getNewMoonDay(k, timeZone) {
+      let T = k / 1236.85;
+      let T2 = T * T;
+      let T3 = T2 * T;
+      let dr = Math.PI / 180;
+      let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+      Jd1 = Jd1 + 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+      let M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+      let Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+      let F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+      let C1 =
+        (0.1734 - 0.000393 * T) * Math.sin(M * dr) +
+        0.0021 * Math.sin(2 * dr * M) -
+        0.4068 * Math.sin(Mpr * dr) +
+        0.0161 * Math.sin(dr * 2 * Mpr) -
+        0.0004 * Math.sin(dr * 3 * Mpr) +
+        0.0104 * Math.sin(dr * 2 * F) -
+        0.0051 * Math.sin(dr * (M + Mpr)) -
+        0.0074 * Math.sin(dr * (M - Mpr)) +
+        0.0004 * Math.sin(dr * (2 * F + M)) -
+        0.0004 * Math.sin(dr * (2 * F - M)) -
+        0.0006 * Math.sin(dr * (2 * F + Mpr)) +
+        0.001 * Math.sin(dr * (2 * F - Mpr)) +
+        0.0005 * Math.sin(dr * (Mpr + 2 * M));
+      let deltat;
+      if (T < -11) {
+        deltat =
+          0.001 +
+          0.000839 * T +
+          0.0002261 * T2 -
+          0.00000845 * T3 -
+          0.000000081 * T * T3;
+      } else {
+        deltat = -0.000278 + 0.000265 * T + 0.000262 * T2;
+      }
+      let JdNew = Jd1 + C1 - deltat;
+      return Math.floor(JdNew + 0.5 + timeZone / 24);
+    }
+
+    function getSunLongitude(jdn, timeZone) {
+      let T = (jdn - 2451545.0 - timeZone / 24) / 36525;
+      let T2 = T * T;
+      let dr = Math.PI / 180;
+      let M = 357.5291 + 35999.0503 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+      let L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+      let DL =
+        (1.9146 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M) +
+        (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) +
+        0.00029 * Math.sin(dr * 3 * M);
+      let L = L0 + DL;
+      L = L * dr;
+      L = L - Math.PI * 2 * Math.floor(L / (Math.PI * 2));
+      return Math.floor((L / Math.PI) * 6);
+    }
+
+    function getLunarMonth11(yy, timeZone) {
+      let off = jdFromDate(31, 12, yy) - 2415021;
+      let k = Math.floor(off / 29.530588853);
+      let nm = getNewMoonDay(k, timeZone);
+      let sunLong = getSunLongitude(nm, timeZone);
+      if (sunLong >= 9) {
+        nm = getNewMoonDay(k - 1, timeZone);
+      }
+      return nm;
+    }
+
+    function getLeapMonthOffset(a11, timeZone) {
+      let k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+      let last = 0;
+      let i = 1;
+      let arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+      do {
+        last = arc;
+        i++;
+        arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
+      } while (arc != last && i < 14);
+      return i - 1;
+    }
+
+    function convertSolar2Lunar(dd, mm, yy, timeZone = 7.0) {
+      let dayNumber = jdFromDate(dd, mm, yy);
+      let k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+      let monthStart = getNewMoonDay(k + 1, timeZone);
+      if (monthStart > dayNumber) {
+        monthStart = getNewMoonDay(k, timeZone);
+      }
+      let a11 = getLunarMonth11(yy, timeZone);
+      let b11 = a11;
+      let lunarYear;
+      if (a11 >= monthStart) {
+        lunarYear = yy;
+        a11 = getLunarMonth11(yy - 1, timeZone);
+      } else {
+        lunarYear = yy + 1;
+        b11 = getLunarMonth11(yy + 1, timeZone);
+      }
+      let lunarDay = dayNumber - monthStart + 1;
+      let diff = Math.floor((monthStart - a11) / 29);
+      let lunarLeap = 0;
+      let lunarMonth = diff + 11;
+      if (b11 - a11 > 365) {
+        let leapMonthDiff = getLeapMonthOffset(a11, timeZone);
+        if (diff >= leapMonthDiff) {
+          lunarMonth = diff + 10;
+          if (diff == leapMonthDiff) {
+            lunarLeap = 1;
+          }
+        }
+      }
+      if (lunarMonth > 12) {
+        lunarMonth = lunarMonth - 12;
+      }
+      if (lunarMonth >= 11 && diff < 4) {
+        lunarYear -= 1;
+      }
+      return [lunarDay, lunarMonth, lunarYear, lunarLeap];
+    }
+    // --- HẾT PHẦN THUẬT TOÁN ÂM LỊCH ---
+
+    let currentDate = new Date();
+    const noteArea = document.getElementById("dayNote");
+    const clockEl = document.getElementById("liveClock");
+
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      clockEl.textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    function getYearCanChi(lunarYear) {
+      return CAN[(lunarYear + 6) % 10] + " " + CHI[(lunarYear + 8) % 12];
+    }
+
+    function getDayCanChi(dd, mm, yy) {
+      const jd = jdFromDate(dd, mm, yy);
+      return CAN[(jd + 9) % 10] + " " + CHI[(jd + 1) % 12];
+    }
+
+    function formatLunarText(lDay, lMonth, lLeap) {
+      const dayPart = lDay <= 10 ? `Mùng ${lDay}` : `Ngày ${lDay}`;
+      const leapPart = lLeap === 1 ? " (nhuận)" : "";
+      return `${dayPart} Tháng ${lMonth}${leapPart}`;
+    }
+
+    function getDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `lich_note_${y}-${m}-${day}`;
+    }
+
+    function renderSheet() {
+      const y = currentDate.getFullYear();
+      const m = currentDate.getMonth() + 1;
+      const d = currentDate.getDate();
+      const wd = currentDate.getDay();
+
+      const [lDay, lMonth, lYear, lLeap] = convertSolar2Lunar(d, m, y, 7.0);
+
+      document.getElementById("topYear").textContent = `NĂM ${y}`;
+      document.getElementById("topMonth").textContent = `THÁNG ${m}`;
+      document.getElementById("solarFullText").textContent =
+        `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+      document.getElementById("yearCanChi").textContent = `Năm ${getYearCanChi(lYear)}`;
+
+      const wdEl = document.getElementById("weekdayText");
+      wdEl.textContent = WEEKDAYS[wd];
+      wdEl.className = wd === 0 ? "weekday-banner sunday" : "weekday-banner";
+
+      document.getElementById("bigDay").textContent = d;
+      document.getElementById("lunarText").textContent = formatLunarText(lDay, lMonth, lLeap);
+      document.getElementById("dayCanChiText").textContent = `Ngày ${getDayCanChi(d, m, y)}`;
+
+      noteArea.value = localStorage.getItem(getDateKey(currentDate)) || "";
+    }
+
+    noteArea.addEventListener("input", () => {
+      localStorage.setItem(getDateKey(currentDate), noteArea.value);
+    });
+
+    function shiftDay(offset) {
+      currentDate.setDate(currentDate.getDate() + offset);
+      renderSheet();
+    }
+
+    function goToday() {
+      currentDate = new Date();
+      renderSheet();
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderSheet();
+  </script>
+</body>
+</html>
